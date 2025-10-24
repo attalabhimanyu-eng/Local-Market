@@ -1,0 +1,134 @@
+const form = document.getElementById('itemForm');
+const marketplace = document.getElementById('marketplace');
+const searchInput = document.getElementById('searchInput');
+const toggleTheme = document.getElementById('toggleTheme');
+const toggleAdmin = document.getElementById('toggleAdmin');
+const loginSection = document.getElementById('loginSection');
+const loginBtn = document.getElementById('loginBtn');
+const usernameInput = document.getElementById('username');
+
+let items = JSON.parse(localStorage.getItem('marketItems')) || [];
+let currentUser = localStorage.getItem('marketUser') || null;
+let isAdmin = false;
+
+function saveItems() {
+  localStorage.setItem('marketItems', JSON.stringify(items));
+}
+
+function renderItems(filter = '') {
+  marketplace.innerHTML = '';
+  items
+    .filter(item => item.name.toLowerCase().includes(filter.toLowerCase()))
+    .forEach((item, index) => {
+      const itemDiv = document.createElement('div');
+      itemDiv.className = 'item';
+
+      if (item.image) {
+        const img = document.createElement('img');
+        img.src = item.image;
+        img.alt = item.name;
+        itemDiv.appendChild(img);
+      }
+
+      itemDiv.innerHTML += `
+        <h3>${item.name}</h3>
+        <p>₹${item.price}</p>
+        <p><strong>Category:</strong> ${item.category}</p>
+        <p><strong>Seller:</strong> ${item.user}</p>
+      `;
+
+      const chatBtn = document.createElement('button');
+      chatBtn.className = 'chat-btn';
+      chatBtn.textContent = 'Chat with Seller';
+      chatBtn.onclick = () => alert(`Chat started with ${item.user}`);
+
+      const payBtn = document.createElement('button');
+      payBtn.className = 'pay-btn';
+      payBtn.textContent = 'Buy Now';
+      payBtn.onclick = () => alert(`Payment simulated for ₹${item.price}`);
+
+      itemDiv.appendChild(chatBtn);
+      itemDiv.appendChild(payBtn);
+
+      if (isAdmin || item.user === currentUser) {
+        const deleteBtn = document.createElement('button');
+        deleteBtn.className = 'delete-btn';
+        deleteBtn.textContent = 'Delete';
+        deleteBtn.onclick = () => {
+          items.splice(index, 1);
+          saveItems();
+          renderItems(searchInput.value);
+        };
+        itemDiv.appendChild(deleteBtn);
+      }
+
+      marketplace.appendChild(itemDiv);
+    });
+}
+
+form.addEventListener('submit', function (e) {
+  e.preventDefault();
+  const name = document.getElementById('itemName').value;
+  const price = document.getElementById('itemPrice').value;
+  const category = document.getElementById('itemCategory').value;
+  const imageInput = document.getElementById('itemImage');
+  const file = imageInput.files[0];
+
+  const newItem = { name, price, category, image: null, user: currentUser };
+
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = function () {
+      newItem.image = reader.result;
+      items.push(newItem);
+      saveItems();
+      renderItems(searchInput.value);
+      form.reset();
+    };
+    reader.readAsDataURL(file);
+  } else {
+    items.push(newItem);
+    saveItems();
+    renderItems(searchInput.value);
+    form.reset();
+  }
+});
+
+searchInput.addEventListener('input', () => {
+  renderItems(searchInput.value);
+});
+
+toggleTheme.addEventListener('click', () => {
+  document.body.classList.toggle('dark');
+});
+
+toggleAdmin.addEventListener('click', () => {
+  isAdmin = !isAdmin;
+  alert(`Admin mode: ${isAdmin ? 'ON' : 'OFF'}`);
+  renderItems(searchInput.value);
+});
+
+loginBtn.addEventListener('click', () => {
+  const username = usernameInput.value.trim();
+  if (username) {
+    currentUser = username;
+    localStorage.setItem('marketUser', username);
+    loginSection.style.display = 'none';
+    form.style.display = 'block';
+    renderItems();
+  }
+});
+
+if (currentUser) {
+  loginSection.style.display = 'none';
+  form.style.display = 'block';
+}
+
+renderItems();
+
+// Register service worker for PWA
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').then(() => {
+    console.log('Service Worker registered');
+  });
+}

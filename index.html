@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marketplace</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="manifest" href="manifest.json" />
+</head>
+<body>
+  <header>
+    <h1>Local Marketplace</h1>
+    <button id="toggleTheme">Toggle Dark Mode</button>
+    <button id="toggleAdmin">Admin Panel</button>
+  </header>
+
+  <section id="loginSection">
+    <input type="text" id="username" placeholder="Enter username" />
+    <button id="loginBtn">Login</button>
+  </section>
+
+  <form id="itemForm" style="display:none;">
+    <input type="text" id="itemName" placeholder="Item name" required />
+    <input type="text" id="itemPrice" placeholder="Price" required />
+    <select id="itemCategory">
+      <option value="General">General</option>
+      <option value="Electronics">Electronics</option>
+      <option value="Clothing">Clothing</option>
+      <option value="Books">Books</option>
+    </select>
+    <input type="file" id="itemImage" accept="image/*" />
+    <button type="submit">Add Item</button>
+  </form>
+
+  <input type="text" id="searchInput" placeholder="Search items..." />
+  <div id="marketplace"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
